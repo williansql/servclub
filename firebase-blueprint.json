@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A platform user (initially public servants).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "cpf": { "type": "string" },
+        "data_nascimento": { "type": "string", "format": "date" },
+        "email": { "type": "string", "format": "email" },
+        "telefone": { "type": "string" },
+        "tipo_usuario": { "type": "string", "enum": ["PUBLICO", "PRIVADO"] },
+        "status": { "type": "string", "enum": ["ATIVO", "INATIVO"] },
+        "data_criacao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nome", "cpf", "email", "tipo_usuario"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "A partner business offering discounts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nome_fantasia": { "type": "string" },
+        "razao_social": { "type": "string" },
+        "cnpj": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "telefone": { "type": "string" },
+        "endereco": { "type": "string" },
+        "categoria": { "type": "string" },
+        "status": { "type": "string", "enum": ["ATIVO", "INATIVO"] },
+        "data_criacao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nome_fantasia", "cnpj", "email"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "A discount coupon created by a business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "titulo": { "type": "string" },
+        "descricao": { "type": "string" },
+        "codigo_base": { "type": "string" },
+        "tipo_desconto": { "type": "string", "enum": ["PERCENTUAL", "VALOR_FIXO"] },
+        "valor_desconto": { "type": "number" },
+        "data_inicio": { "type": "string", "format": "date-time" },
+        "data_fim": { "type": "string", "format": "date-time" },
+        "quantidade_total": { "type": "number" },
+        "quantidade_restante": { "type": "number" },
+        "uso_unico": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ATIVO", "EXPIRADO"] },
+        "negocio_id": { "type": "string" }
+      },
+      "required": ["titulo", "tipo_desconto", "valor_desconto", "negocio_id"]
+    },
+    "UserCoupon": {
+      "title": "UserCoupon",
+      "description": "A coupon instance generated for a specific user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "usuario_id": { "type": "string" },
+        "cupom_id": { "type": "string" },
+        "codigo_gerado": { "type": "string" },
+        "status": { "type": "string", "enum": ["GERADO", "UTILIZADO", "EXPIRADO"] },
+        "data_geracao": { "type": "string", "format": "date-time" },
+        "data_utilizacao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["usuario_id", "cupom_id", "codigo_gerado", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles."
+    },
+    "/businesses/{businessId}": {
+      "schema": "Business",
+      "description": "Business profiles."
+    },
+    "/coupons/{couponId}": {
+      "schema": "Coupon",
+      "description": "Available coupons."
+    },
+    "/user_coupons/{userCouponId}": {
+      "schema": "UserCoupon",
+      "description": "Coupons claimed by users."
+    }
+  }
+}

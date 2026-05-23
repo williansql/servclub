@@ -1,0 +1,44 @@
+/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-text-main: #0F172A;
+  --color-text-muted: #64748B;
+  --color-bg: #F8FAFC;
+  --color-border: #E2E8F0;
+  --color-success: #10B981;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-text-main bg-bg antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-extrabold tracking-tight text-slate-900;
+  }
+}
+
+@layer components {
+  .btn-minimal {
+    @apply px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer inline-flex items-center justify-center;
+  }
+  
+  .btn-minimal-primary {
+    @apply bg-primary text-white hover:bg-primary-hover shadow-sm;
+  }
+  
+  .btn-minimal-ghost {
+    @apply text-text-main bg-transparent hover:bg-slate-100;
+  }
+  
+  .card-minimal {
+    @apply bg-white border border-border rounded-3xl shadow-xl shadow-slate-200/40 p-8;
+  }
+}

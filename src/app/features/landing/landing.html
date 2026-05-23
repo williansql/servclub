@@ -1,0 +1,260 @@
+<div class="min-h-screen bg-[#F8F9FA] font-sans">
+  
+  <!-- Navbar -->
+  <nav class="h-[72px] bg-white border-b border-slate-100 flex items-center sticky top-0 z-50 shadow-sm">
+    <div class="max-w-[1440px] mx-auto w-full px-4 sm:px-8 flex justify-between items-center">
+      <div class="flex items-center gap-8">
+        <div class="flex items-center gap-2 group cursor-pointer" routerLink="/">
+          <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white shadow-xl shadow-slate-900/20 group-hover:scale-110 transition-transform">
+            <mat-icon class="text-xl">confirmation_number</mat-icon>
+          </div>
+          <span class="text-xl font-black text-slate-900 tracking-tighter uppercase italic">Clube Servidor</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-8">
+          <a href="#" class="text-sm font-bold text-slate-900 hover:text-primary transition-colors">Home</a>
+          <a href="#cupons" class="text-sm font-bold text-slate-500 hover:text-primary transition-colors">Cupons</a>
+          <a href="#lojas" class="text-sm font-bold text-slate-500 hover:text-primary transition-colors">Lojas</a>
+          <a href="#sobre" class="text-sm font-bold text-slate-500 hover:text-primary transition-colors">Sobre</a>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        @if (authService.currentUser$ | async; as user) {
+          <span class="text-xs font-bold text-slate-400 hidden md:inline">Logado como: <strong class="text-slate-700">{{ user.nome }}</strong></span>
+          <a [routerLink]="user.tipo_usuario === 'BUSINESS' ? '/business/dashboard' : '/user/dashboard'" 
+             class="bg-slate-950 text-white text-sm font-bold px-6 py-2.5 rounded-xl hover:bg-slate-800 transition-all shadow-xl shadow-slate-950/10">
+             Dashboard
+          </a>
+          <button (click)="authService.logout()" class="text-sm font-bold text-rose-600 px-4 py-2 hover:bg-rose-50 rounded-lg transition-all flex items-center gap-1">
+            <mat-icon class="text-sm">logout</mat-icon>
+            Sair
+          </button>
+        } @else {
+          <a routerLink="/login" class="text-sm font-bold text-slate-900 px-4 py-2 hover:bg-slate-50 rounded-lg transition-all">Entrar</a>
+          <a routerLink="/register" class="bg-slate-900 text-white text-sm font-bold px-6 py-2.5 rounded-xl hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/10">Cadastrar</a>
+        }
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="relative pt-16 pb-24 overflow-hidden">
+      <!-- Background pattern -->
+      <div class="absolute inset-0 z-0 opacity-[0.03] pointer-events-none">
+        <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <pattern id="grid" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path d="M 4 0 L 0 0 0 4" fill="none" stroke="currentColor" stroke-width="0.1"/>
+          </pattern>
+          <rect width="100" height="100" fill="url(#grid)"/>
+        </svg>
+      </div>
+
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 relative z-10 flex flex-col items-center text-center">
+        <div #heroAnimate class="hero-animate inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase tracking-widest mb-8">
+          <mat-icon class="text-sm">verified</mat-icon>
+          Membro do Clube por R$ 10,00/mês
+        </div>
+        
+        <h1 #heroAnimate class="hero-animate text-5xl md:text-7xl font-black text-slate-900 mb-6 tracking-tight leading-[0.9]">
+          O maior Clube de Vantagens<br/>para Servidores Públicos.
+        </h1>
+        
+        <p #heroAnimate class="hero-animate text-slate-500 text-lg md:text-xl max-w-2xl mb-12 leading-relaxed">
+          Benefícios exclusivos de verdade nos melhores estabelecimentos parceiros com uma assinatura simbólica de apenas R$ 10,00 por mês!
+        </p>
+
+        <!-- Search Bar -->
+        <div #heroAnimate class="hero-animate w-full max-w-2xl mb-10 relative group">
+          <mat-icon class="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400">search</mat-icon>
+          <input 
+            type="text" 
+            placeholder="O que você está procurando hoje?" 
+            class="w-full bg-white border border-slate-200 rounded-2xl py-5 pl-16 pr-32 shadow-2xl shadow-slate-200/40 text-lg outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all font-medium"
+          >
+          <button class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900 text-white font-bold px-8 py-3 rounded-xl hover:bg-slate-800 transition-all">Buscar</button>
+        </div>
+
+        <!-- Categories -->
+        <div class="flex flex-wrap justify-center gap-4 mb-20 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+          @for (cat of categories; track cat) {
+            <button class="px-6 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-500 uppercase tracking-widest hover:border-slate-900 hover:text-slate-900 transition-all shadow-sm">
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Hot Offers Section -->
+    <section id="cupons" class="pb-24">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="flex justify-between items-end mb-10">
+          <div>
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight">Ofertas em Destaque</h2>
+            <p class="text-slate-500 text-sm mt-1">Os cupons mais resgatados da semana</p>
+          </div>
+          <button class="text-sm font-bold text-slate-900 hover:underline flex items-center gap-1 group">
+            Ver todas
+            <mat-icon class="text-sm group-hover:translate-x-1 transition-transform">arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="flex gap-6 overflow-x-auto pb-8 no-scrollbar snap-x snap-mandatory">
+          @for (i of [1,2,3,4,5]; track i) {
+            <div class="flex-shrink-0 w-[320px] bg-white rounded-3xl border border-slate-100 overflow-hidden snap-start shadow-xl shadow-slate-200/20 group hover:-translate-y-1 transition-all duration-300">
+              <div class="h-40 relative bg-slate-900 overflow-hidden">
+                <img [src]="'https://picsum.photos/seed/' + i + 'offer/600/400'" alt="Estabelecimento" class="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700" referrerpolicy="no-referrer">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-4 left-4 bg-white/20 backdrop-blur px-3 py-1 rounded-lg border border-white/20 text-[10px] font-bold text-white uppercase tracking-widest">
+                  Restaurante
+                </div>
+                <div class="absolute bottom-4 left-4">
+                  <span class="text-2xl font-black text-white italic tracking-tighter leading-none">30% OFF</span>
+                </div>
+              </div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                   <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center">
+                    <mat-icon class="text-sm text-slate-400">store</mat-icon>
+                  </div>
+                  <span class="text-xs font-bold text-slate-900 uppercase tracking-tight">Gourmet Burguer</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2 leading-snug">Na compra de um combo, o acompanhamento é grátis.</h3>
+                <p class="text-slate-500 text-xs mb-6 line-clamp-2">Válido para pedidos realizados entre 18:00 e 22:00 de Segunda a Quinta.</p>
+                <button class="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-all uppercase tracking-widest">Resgatar Cupom</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Shops Section -->
+    <section id="lojas" class="py-24 bg-white">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="mb-12">
+          <h2 class="text-3xl font-black text-slate-900 tracking-tight">Principais Lojas</h2>
+          <p class="text-slate-500 text-sm mt-1">Os estabelecimentos mais parceiros do Hub</p>
+        </div>
+
+        <div class="flex gap-8 overflow-x-auto pb-8 no-scrollbar">
+          @for (i of [1,2,3,4,5,6,7,8]; track i) {
+            <div class="flex-shrink-0 flex flex-col items-center group cursor-pointer">
+              <div class="w-24 h-24 rounded-[32px] bg-[#F1F3F5] border border-slate-100 p-4 transition-all group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-slate-200/50 flex items-center justify-center">
+                <img [src]="'https://picsum.photos/seed/' + i + 'shop/200/200'" alt="Logo" class="w-full h-full object-cover rounded-2xl grayscale group-hover:grayscale-0 transition-all" referrerpolicy="no-referrer">
+              </div>
+              <span class="text-xs font-bold text-slate-900 mt-4 uppercase tracking-widest text-center opacity-70 group-hover:opacity-100">Loja {{i}}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="bg-primary rounded-[48px] p-12 md:p-24 relative overflow-hidden text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-12">
+          <!-- Pattern -->
+          <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <pattern id="diagonal" width="2" height="2" patternUnits="userSpaceOnUse">
+                <path d="M 0 2 L 2 0 M -1 1 L 1 -1 M 1 3 L 3 1" fill="none" stroke="white" stroke-width="0.1"/>
+              </pattern>
+              <rect width="100" height="100" fill="url(#diagonal)"/>
+            </svg>
+          </div>
+
+          <div class="relative z-10 md:max-w-xl">
+            <h2 class="text-4xl md:text-6xl font-black text-white tracking-tight mb-6 leading-[0.9]">
+              Seja um parceiro<br/>e impulsione seu negócio.
+            </h2>
+            <p class="text-white/80 text-lg mb-8 leading-relaxed">
+              Transforme seu estabelecimento em um ponto de vantagem para milhares de usuários e aumente seu faturamento com ofertas inteligentes.
+            </p>
+            <button routerLink="/register" [queryParams]="{type: 'business'}" class="bg-white text-slate-900 font-bold px-10 py-5 rounded-2xl hover:bg-slate-50 transition-all shadow-2xl shadow-black/20 text-lg">Começar Agora</button>
+          </div>
+          
+          <div class="relative z-10 w-full md:w-auto flex justify-center">
+            <div class="w-64 h-64 bg-white/10 backdrop-blur rounded-[64px] border border-white/20 flex items-center justify-center animate-pulse">
+               <mat-icon class="text-7xl text-white">rocket_launch</mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-100 pt-20 pb-10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+        <div class="md:col-span-1">
+          <div class="flex items-center gap-2 mb-6">
+            <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white">
+              <mat-icon class="text-lg">confirmation_number</mat-icon>
+            </div>
+            <span class="text-xl font-black text-slate-900 tracking-tighter uppercase italic">Clube Servidor</span>
+          </div>
+          <p class="text-slate-500 text-sm leading-relaxed mb-8">
+            O maior clube de benefícios da região, conectando servidores públicos às melhores ofertas locais.
+          </p>
+          <div class="flex gap-4">
+            @for (i of [1,2,3,4]; track i) {
+              <div class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary transition-all cursor-pointer">
+                <mat-icon class="text-lg">groups</mat-icon>
+              </div>
+            }
+          </div>
+        </div>
+        
+        <div>
+          <h4 class="text-slate-900 font-bold mb-6">Plataforma</h4>
+          <ul class="space-y-4 text-sm text-slate-500 font-medium">
+            <li class="hover:text-primary cursor-pointer transition-colors">Como funciona</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Para empresas</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Categorias</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Preços</li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-slate-900 font-bold mb-6">Ajuda</h4>
+          <ul class="space-y-4 text-sm text-slate-500 font-medium">
+            <li class="hover:text-primary cursor-pointer transition-colors">Central de Ajuda</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Termos de Uso</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Privacidade</li>
+            <li class="hover:text-primary cursor-pointer transition-colors">Contato</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-slate-900 font-bold mb-6">Novidades</h4>
+          <p class="text-slate-500 text-sm mb-4">Assine nossa newsletter para ofertas exclusivas.</p>
+          <div class="relative">
+            <input type="email" placeholder="Seu melhor e-mail" class="w-full bg-[#F1F3F5] rounded-xl py-3 pl-4 pr-12 text-sm border-none focus:ring-2 focus:ring-primary/20 outline-none">
+            <button class="absolute right-1 top-1/2 -translate-y-1/2 bg-slate-900 text-white p-2 rounded-lg hover:bg-slate-800 transition-all">
+              <mat-icon class="text-base leading-none">send</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="pt-10 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">© 2026 ClubeServidor. Feito com ♥ para você.</p>
+        <div class="flex items-center gap-6 grayscale opacity-50">
+           <img src="https://picsum.photos/seed/visa/60/30" alt="Visa" class="h-6" referrerpolicy="no-referrer">
+           <img src="https://picsum.photos/seed/master/60/30" alt="Master" class="h-6" referrerpolicy="no-referrer">
+           <img src="https://picsum.photos/seed/pix/60/30" alt="Pix" class="h-6" referrerpolicy="no-referrer">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<style>
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>

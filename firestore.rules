@@ -1,0 +1,161 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Fields:
+//   - nome: string (required)
+//   - cpf: string (required)
+//   - email: string (required)
+//   - tipo_usuario: string (PUBLICO, PRIVADO)
+//   - status: string (ATIVO, INATIVO)
+//
+// Collection: businesses
+// Fields:
+//   - nome_fantasia: string (required)
+//   - cnpj: string (required)
+//   - email: string (required)
+//   - categoria: string
+//
+// Collection: coupons
+// Fields:
+//   - titulo: string (required)
+//   - tipo_desconto: string (PERCENTUAL, VALOR_FIXO)
+//   - valor_desconto: number
+//   - negocio_id: string (required, references businesses)
+//
+// Collection: user_coupons
+// Fields:
+//   - usuario_id: string (required)
+//   - cupom_id: string (required)
+//   - codigo_gerado: string (required)
+//   - status: string (GERADO, UTILIZADO, EXPIRADO)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidString(field, min, max) {
+      return request.resource.data[field] is string && 
+             request.resource.data[field].size() >= min && 
+             request.resource.data[field].size() <= max;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['nome', 'cpf', 'email', 'tipo_usuario']) &&
+             data.nome is string && data.nome.size() < 100 &&
+             data.cpf is string && data.cpf.size() >= 11 && data.cpf.size() <= 14 &&
+             isValidEmail(data.email) &&
+             data.tipo_usuario in ['PUBLICO', 'PRIVADO'];
+    }
+
+    function isValidBusiness(data) {
+      return hasRequiredFields(['nome_fantasia', 'cnpj', 'email']) &&
+             data.nome_fantasia is string && data.nome_fantasia.size() < 100 &&
+             data.cnpj is string && data.cnpj.size() >= 14 && data.cnpj.size() <= 18 &&
+             isValidEmail(data.email);
+    }
+
+    function isValidCoupon(data) {
+      return hasRequiredFields(['titulo', 'tipo_desconto', 'valor_desconto', 'negocio_id']) &&
+             data.titulo is string && data.titulo.size() < 200 &&
+             data.tipo_desconto in ['PERCENTUAL', 'VALOR_FIXO'] &&
+             data.valor_desconto is number && data.valor_desconto > 0 &&
+             data.negocio_id is string;
+    }
+
+    function isValidUserCoupon(data) {
+      return hasRequiredFields(['usuario_id', 'cupom_id', 'codigo_gerado', 'status']) &&
+             data.usuario_id is string &&
+             data.cupom_id is string &&
+             data.codigo_gerado is string &&
+             data.status in ['GERADO', 'UTILIZADO', 'EXPIRADO'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    function isSimulated(userId) {
+      return userId.matches("^sim_.*");
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isSimulated(userId);
+      allow create: if (isOwner(userId) || isSimulated(userId)) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) || isSimulated(userId)) && isValidUser(request.resource.data) && 
+                    request.resource.data.email == resource.data.email;
+    }
+
+    match /businesses/{businessId} {
+      allow read: if isAuthenticated() || isSimulated(businessId);
+      allow create: if (isOwner(businessId) || isSimulated(businessId)) && isValidBusiness(request.resource.data);
+      allow update: if (isOwner(businessId) || isSimulated(businessId)) && isValidBusiness(request.resource.data);
+    }
+
+    match /coupons/{couponId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && 
+                    isOwner(request.resource.data.negocio_id) && 
+                    isValidCoupon(request.resource.data);
+      allow update: if isAuthenticated() && 
+                    isOwner(resource.data.negocio_id) && 
+                    isValidCoupon(request.resource.data);
+      allow delete: if isAuthenticated() && isOwner(resource.data.negocio_id);
+    }
+
+    match /user_coupons/{userCouponId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.usuario_id || 
+        isOwner(get(/databases/$(database)/documents/coupons/$(resource.data.cupom_id)).data.negocio_id)
+      );
+      
+      allow create: if isAuthenticated() && 
+                    isOwner(request.resource.data.usuario_id) && 
+                    isValidUserCoupon(request.resource.data) &&
+                    request.resource.data.status == 'GERADO';
+
+      allow update: if isAuthenticated() && (
+        // User can expire their own coupon
+        (isOwner(resource.data.usuario_id) && 
+         request.resource.data.status == 'EXPIRADO' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
+        
+        // Business can mark as UTILIZADO
+        (isOwner(get(/databases/$(database)/documents/coupons/$(resource.data.cupom_id)).data.negocio_id) &&
+         request.resource.data.status == 'UTILIZADO' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'data_utilizacao']))
+      );
+    }
+  }
+}

@@ -1,0 +1,255 @@
+<div class="min-h-screen bg-[#F8F9FA] flex flex-col md:flex-row">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-slate-900 flex-col h-screen sticky top-0 z-30 transition-all duration-300 hidden md:flex">
+    <div class="p-6 flex items-center gap-3">
+      <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-900 shrink-0" routerLink="/">
+        <mat-icon class="text-xl">confirmation_number</mat-icon>
+      </div>
+      <span class="text-lg font-black text-white tracking-tighter uppercase italic">Clube Servidor</span>
+    </div>
+
+    <nav class="flex-1 px-4 mt-8 space-y-2">
+      <a routerLink="/business/dashboard" class="flex items-center gap-4 px-4 py-3 bg-white text-slate-900 rounded-xl transition-all shadow-xl shadow-white/10">
+        <mat-icon>dashboard</mat-icon>
+        <span class="text-sm font-bold">Painel</span>
+      </a>
+      <a routerLink="/business/create-coupon" class="flex items-center gap-4 px-4 py-3 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all group">
+        <mat-icon class="group-hover:scale-110 transition-transform">add</mat-icon>
+        <span class="text-sm font-bold">Criar Oferta</span>
+      </a>
+      <a routerLink="/business/customers" class="flex items-center gap-4 px-4 py-3 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all group">
+        <mat-icon class="group-hover:scale-110 transition-transform">people</mat-icon>
+        <span class="text-sm font-bold">Servidores</span>
+      </a>
+      <a routerLink="/business/settings" class="flex items-center gap-4 px-4 py-3 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all group">
+        <mat-icon class="group-hover:scale-110 transition-transform">settings</mat-icon>
+        <span class="text-sm font-bold">Configurações</span>
+      </a>
+    </nav>
+
+    <div class="p-4 mt-auto mb-6">
+      <button (click)="logout()" class="w-full flex items-center gap-4 px-4 py-3 text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all group">
+        <mat-icon class="group-hover:-translate-x-1 transition-transform">logout</mat-icon>
+        <span class="text-sm font-bold tracking-tight">Sair da conta</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-w-0 pb-24 md:pb-8">
+    <!-- Top Nav -->
+    <header class="h-[72px] bg-white border-b border-slate-100 px-8 flex items-center justify-between sticky top-0 z-20">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-widest hidden sm:block">Painel do Parceiro (MOCK)</h2>
+      
+      <div class="flex items-center gap-4">
+         <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-900 cursor-pointer transition-colors relative">
+          <mat-icon>notifications</mat-icon>
+          <div class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></div>
+        </div>
+        <div class="flex items-center gap-3 pl-4 border-l border-slate-100">
+          @if (authService.currentUser$ | async; as user) {
+            <div class="text-right hidden sm:block">
+              <p class="text-sm font-black text-slate-900 leading-none mb-1">{{ user.nome }}</p>
+              <p class="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Estabelecimento</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-900 font-bold text-sm">
+              {{ user.nome.charAt(0) }}
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="p-8 space-y-12">
+      <!-- Welcome & Actions -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <div>
+          <h1 class="text-4xl font-black text-slate-900 tracking-tight leading-none mb-3 italic">Bora vender mais?</h1>
+          <p class="text-slate-500 font-medium">Veja como estão suas ofertas e valide cupons em tempo real.</p>
+        </div>
+        <div class="flex gap-4 w-full md:w-auto">
+           <button (click)="toggleScanner(true)" class="flex-1 md:flex-none flex items-center justify-center gap-3 bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/10 uppercase tracking-widest text-xs italic">
+            <mat-icon>qr_code_scanner</mat-icon>
+            Validar Cupom
+          </button>
+          <a routerLink="/business/create-coupon" class="flex-1 md:flex-none flex items-center justify-center gap-3 bg-white border border-slate-200 text-slate-900 px-8 py-4 rounded-2xl font-bold hover:bg-slate-50 transition-all uppercase tracking-widest text-xs">
+            <mat-icon>add</mat-icon>
+            Nova Oferta
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-8 rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/20 group hover:border-slate-900 transition-colors">
+          <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 mb-6 group-hover:bg-slate-900 group-hover:text-white transition-all">
+            <mat-icon>local_activity</mat-icon>
+          </div>
+          <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Total de Resgates</p>
+          <p class="text-4xl font-black text-slate-900 tracking-tight italic">{{ totalClaims$ | async }}</p>
+        </div>
+        <div class="bg-white p-8 rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/20 group hover:border-emerald-500 transition-colors">
+          <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-500 mb-6 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+            <mat-icon>verified</mat-icon>
+          </div>
+          <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Cupons Validados</p>
+          <p class="text-4xl font-black text-slate-900 tracking-tight italic">{{ validatedCount$ | async }}</p>
+        </div>
+        <div class="bg-white p-8 rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/20 group hover:border-blue-500 transition-colors">
+          <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 mb-6 group-hover:bg-blue-500 group-hover:text-white transition-all">
+            <mat-icon>pending</mat-icon>
+          </div>
+          <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Aguardando Validação</p>
+          <p class="text-4xl font-black text-slate-900 tracking-tight italic">{{ pendingCount$ | async }}</p>
+        </div>
+        <div class="bg-slate-900 p-8 rounded-[32px] shadow-xl shadow-slate-900/20 relative overflow-hidden group">
+           <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <pattern id="diagonal-stats" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 0 10 L 10 0 M -2 2 L 2 -2" fill="none" stroke="white" stroke-width="0.5"/>
+              </pattern>
+              <rect width="100" height="100" fill="url(#diagonal-stats)"/>
+            </svg>
+          </div>
+          <div class="relative z-10 h-full flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] font-black uppercase text-white/50 tracking-widest mb-1">Conversão Média</p>
+              <p class="text-4xl font-black text-white tracking-tight italic">85%</p>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+              <mat-icon class="text-sm">trending_up</mat-icon>
+              <span>+12.5% este mês</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+        <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+          <h2 class="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Cupons em Atividade</h2>
+          <button class="text-xs font-bold text-slate-400 hover:text-slate-900 uppercase tracking-widest transition-colors">Exportar CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50">
+                <th class="px-8 py-6">Dono do Cupom</th>
+                <th class="px-8 py-6">Código Hub</th>
+                <th class="px-8 py-6">Oferta</th>
+                <th class="px-8 py-6">Status</th>
+                <th class="px-8 py-6">Ação</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+              @for (uc of (userCoupons$ | async); track uc.id) {
+                <tr class="hover:bg-slate-50/50 transition-colors group">
+                  <td class="px-8 py-6">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-bold">
+                        U
+                      </div>
+                      <span class="text-sm font-bold text-slate-900">Servidor #{{ uc.usuario_id.slice(-4) }}</span>
+                    </div>
+                  </td>
+                  <td class="px-8 py-6">
+                    <span class="font-mono text-sm font-black text-blue-600 tracking-wider bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">{{ uc.codigo_gerado }}</span>
+                  </td>
+                  <td class="px-8 py-6 text-sm font-medium text-slate-500 whitespace-nowrap">{{ uc.coupon_details?.titulo }}</td>
+                  <td class="px-8 py-6">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+                      [ngClass]="{
+                        'bg-blue-50 text-blue-600': uc.status === 'GERADO',
+                        'bg-emerald-50 text-emerald-600': uc.status === 'UTILIZADO'
+                      }">
+                      <div class="w-1.5 h-1.5 rounded-full" [ngClass]="uc.status === 'GERADO' ? 'bg-blue-600' : 'bg-emerald-600'"></div>
+                      {{ uc.status === 'GERADO' ? 'Aguardando' : 'Validado' }}
+                    </span>
+                  </td>
+                  <td class="px-8 py-6">
+                    @if (uc.status === 'GERADO') {
+                      <button (click)="validate(uc.id)" class="px-4 py-2 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10">Validar</button>
+                    }
+                    @if (uc.status === 'UTILIZADO') {
+                      <mat-icon class="text-emerald-500">check_circle</mat-icon>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="px-8 py-24 text-center">
+                    <p class="text-slate-400 text-sm font-bold">Nenhum cupom gerado para suas ofertas ainda.</p>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Validation Modal -->
+  @if (showScanner$ | async) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+      <div class="bg-white rounded-[40px] w-full max-w-md p-10 shadow-2xl relative overflow-hidden">
+        <div class="flex justify-between items-center mb-10">
+          <h2 class="text-2xl font-black tracking-tight italic">Validar Cupom</h2>
+          <button (click)="toggleScanner(false)" class="p-2 hover:bg-slate-50 rounded-xl transition-all">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        
+        <p class="text-slate-500 text-sm mb-8 leading-relaxed font-medium">Insira o código alfanumérico apresentado pelo servidor público no momento da compra.</p>
+        
+        <div class="mb-10">
+          <input #codeInput type="text" placeholder="EX: A1B2C3D4" class="w-full px-6 py-6 bg-[#F1F3F5] rounded-2xl border-none text-center text-4xl font-black tracking-[0.2em] focus:ring-4 focus:ring-slate-900/10 outline-none transition-all uppercase placeholder:text-slate-200 italic">
+        </div>
+
+        <div class="space-y-4">
+          @if ((validationStatus$ | async) !== 'IDLE') {
+            <div class="p-4 rounded-2xl text-center text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2"
+              [ngClass]="{
+                'bg-blue-50 text-blue-600': (validationStatus$ | async) === 'LOADING',
+                'bg-emerald-50 text-emerald-600': (validationStatus$ | async) === 'SUCCESS',
+                'bg-red-50 text-red-600': (validationStatus$ | async) === 'ERROR'
+              }">
+              @if ((validationStatus$ | async) === 'LOADING') {
+                <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              }
+              {{ validationMessage$ | async }}
+            </div>
+          }
+
+          <button 
+            (click)="validateByCode(codeInput.value)"
+            [disabled]="(validationStatus$ | async) === 'LOADING'"
+            class="w-full py-5 rounded-2xl bg-slate-900 text-white font-black hover:bg-slate-800 transition-all shadow-2xl shadow-slate-900/20 disabled:opacity-50 uppercase tracking-widest text-xs italic"
+          >
+            {{ (validationStatus$ | async) === 'LOADING' ? 'Processando...' : 'Confirmar e Validar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Mobile Bottom Nav -->
+  <div class="fixed bottom-0 left-0 right-0 h-16 bg-slate-900 border-t border-white/5 flex items-center justify-around px-2 z-40 md:hidden text-white">
+    <a routerLink="/business/dashboard" class="flex flex-col items-center justify-center text-white/50" routerLinkActive="text-white font-black">
+      <mat-icon class="text-xl">dashboard</mat-icon>
+      <span class="text-[8px] uppercase font-black tracking-wider mt-0.5">Painel</span>
+    </a>
+    <a routerLink="/business/create-coupon" class="flex flex-col items-center justify-center text-white/50" routerLinkActive="text-white font-black">
+      <mat-icon class="text-xl">add_box</mat-icon>
+      <span class="text-[8px] uppercase font-black tracking-wider mt-0.5">Criar Oferta</span>
+    </a>
+    <a routerLink="/business/customers" class="flex flex-col items-center justify-center text-white/50" routerLinkActive="text-white font-black">
+      <mat-icon class="text-xl">people</mat-icon>
+      <span class="text-[8px] uppercase font-black tracking-wider mt-0.5">Servidores</span>
+    </a>
+    <a routerLink="/business/settings" class="flex flex-col items-center justify-center text-white/50" routerLinkActive="text-white font-black">
+      <mat-icon class="text-xl">settings</mat-icon>
+      <span class="text-[8px] uppercase font-black tracking-wider mt-0.5">Ajustes</span>
+    </a>
+  </div>
+</div>
